@@ -1,11 +1,11 @@
 using UnityEngine;
+using UnityEngine.SceneManagement; // Required for changing scenes
 
 public class PortalTeleport : MonoBehaviour
 {
-    public Transform destination;
+    [Tooltip("Type the exact name of the scene you want to load here.")]
+    public string destinationSceneName;
     public Transform playerRig;
-
-    public LevelManager levelManager;
 
     private bool canTeleport = true;
 
@@ -16,23 +16,14 @@ public class PortalTeleport : MonoBehaviour
         cc = playerRig.GetComponent<CharacterController>();
     }
 
-    // ADD DEBUGGER HERE
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Triggered by: " + other.name);
+        if (!canTeleport) return;
 
-        if (!canTeleport)
-            return;
-
-        if (!levelManager.AreAllSocketsCorrect())
+        if (other.CompareTag("Player"))
         {
-            Debug.Log("Puzzle not solved");
-            return;
+            StartCoroutine(Teleport());
         }
-
-        Debug.Log("Teleporting!");
-
-        StartCoroutine(Teleport());
     }
 
     private System.Collections.IEnumerator Teleport()
@@ -42,10 +33,17 @@ public class PortalTeleport : MonoBehaviour
         if (cc != null)
             cc.enabled = false;
 
-        playerRig.SetPositionAndRotation(
-            destination.position,
-            destination.rotation
-        );
+        // --- Changed Section Start ---
+        // Instead of moving the player's position, we tell Unity to load the new scene
+        if (!string.IsNullOrEmpty(destinationSceneName))
+        {
+            SceneManager.LoadScene(destinationSceneName);
+        }
+        else
+        {
+            Debug.LogError("Destination Scene Name is empty! Please type a scene name in the Inspector.");
+        }
+        // --- Changed Section End ---
 
         yield return null;
 
