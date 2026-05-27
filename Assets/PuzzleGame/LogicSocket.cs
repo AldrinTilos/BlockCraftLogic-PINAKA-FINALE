@@ -29,6 +29,13 @@ public class LogicSocket : MonoBehaviour
         socket = GetComponent<XRSocketInteractor>();
     }
 
+    void Start()
+    {
+        // Safe Default: Force the socket to be marked incorrect at spawn 
+        // until a physical block is dropped inside.
+        isGateCorrect = false;
+    }
+
     void OnEnable()
     {
         socket.selectEntered.AddListener(OnGateInserted);
@@ -44,8 +51,7 @@ public class LogicSocket : MonoBehaviour
     // Runs the mathematical logic calculation for this gate slot
     public bool GetOutput()
     {
-        // CRITICAL: If the wrong physical block is placed inside, 
-        // the socket stops transmitting electricity entirely (returns false)
+        // If empty or incorrect block, do not transmit electricity
         if (!isGateCorrect) return false;
 
         switch (requiredGate)
@@ -63,26 +69,21 @@ public class LogicSocket : MonoBehaviour
 
     private void OnGateInserted(SelectEnterEventArgs args)
     {
-        // Read the tag of whatever object the player just dropped inside
         string objectTag = args.interactableObject.transform.tag;
 
-        // Verify if the block's real identity matches what this socket mathematically needs
+        // Verify if the block matches the socket requirements
         if (requiredGate == GateType.AND && objectTag == "ANDGate") isGateCorrect = true;
         else if (requiredGate == GateType.OR && objectTag == "ORGate") isGateCorrect = true;
         else if (requiredGate == GateType.NOT && objectTag == "NOTGate") isGateCorrect = true;
-        else isGateCorrect = false; // It's a mismatch!
+        else isGateCorrect = false;
 
-        // Update the visual indicator light color dynamically
         if (indicatorRenderer != null)
         {
             indicatorRenderer.material.color = isGateCorrect ? correctColor : wrongColor;
         }
 
-        // Tell the central Circuit Manager to re-calculate the power grid math
-        if (CircuitManager.Instance != null)
-        {
-            CircuitManager.Instance.UpdateCircuit();
-        }
+        // ALERT SYSTEM: Dynamically alert whichever level manager is alive in the scene
+        NotifyActiveCircuitManager();
     }
 
     private void OnGateRemoved(SelectExitEventArgs args)
@@ -94,9 +95,22 @@ public class LogicSocket : MonoBehaviour
             indicatorRenderer.material.color = defaultColor;
         }
 
+        NotifyActiveCircuitManager();
+    }
+
+    // Helper method to ping the current level's manager script
+    private void NotifyActiveCircuitManager()
+    {
+        // Check Level 1 Manager
         if (CircuitManager.Instance != null)
         {
             CircuitManager.Instance.UpdateCircuit();
+        }
+
+        // Check Level 2 Manager (1_CircuitManager)
+        if (Level2CircuitManager.Instance != null)
+        {
+            Level2CircuitManager.Instance.UpdateCircuit();
         }
     }
 }

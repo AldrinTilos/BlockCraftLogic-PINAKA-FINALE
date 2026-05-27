@@ -23,6 +23,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Unknown.unity
     guid: bc47131d820edf643ba0fa66ccccd974
+  - enabled: 1
+    path: Assets/Island1.0.unity
+    guid: 9897c4733af5f784a86e90011a600f53
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 1f698a8980d5d01429e30679ed2e5b97, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
