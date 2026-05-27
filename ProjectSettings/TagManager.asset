@@ -5,6 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - KeyObject
+  - ANDGate
+  - ORGate
+  - NOTGate
   layers:
   - Default
   - TransparentFX
@@ -15,9 +18,9 @@ TagManager:
   - 
   - 
   - Block
-  - 
-  - 
-  - 
+  - AND_Layer
+  - OR_Layer
+  - NOT_Layer
   - 
   - 
   - 
